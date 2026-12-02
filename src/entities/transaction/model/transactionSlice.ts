@@ -5,10 +5,11 @@ import type { PeriodKey, Transaction, TransactionFilters, TransactionType } from
 
 export type TransactionSliceState = {
   filters: TransactionFilters;
-  items: Transaction[] | null;
+  items: Transaction[];
   ui: {
     isCreateDrawerOpen: boolean;
   };
+  initialBalance: number | null;
 };
 
 const initialState: TransactionSliceState = {
@@ -17,10 +18,11 @@ const initialState: TransactionSliceState = {
     category: null,
     period: null,
   },
-  items: null,
+  items: [],
   ui: {
     isCreateDrawerOpen: false,
   },
+  initialBalance: null,
 };
 
 export const transactionsSlice = createSlice({
@@ -50,16 +52,30 @@ export const transactionsSlice = createSlice({
     setCreateDrawerOpen: (state, action: PayloadAction<boolean>) => {
       state.ui.isCreateDrawerOpen = action.payload;
     },
+    setTransaction: (state, action: PayloadAction<Transaction>) => {
+      state.items?.push(action.payload);
+    },
   },
   selectors: {
     selectCategory: (state) => state.filters.category,
     selectType: (state) => state.filters.type,
     selectPeriod: (state) => state.filters.period,
     selectCreateDrawerOpen: (state) => state.ui.isCreateDrawerOpen,
+    selectIncomeSum: (state) =>
+      state.items?.reduce((sum, item) => sum + (item.type === 'income' ? item.amount : 0), 0) ?? 0,
+    selectExpenseSum: (state) =>
+      state.items?.reduce((sum, item) => sum + (item.type === 'expense' ? item.amount : 0), 0) ?? 0,
   },
 });
 
-export const { setCategory, setPeriod, setType, setCreateDrawerOpen } = transactionsSlice.actions;
-export const { selectCategory, selectPeriod, selectType, selectCreateDrawerOpen } =
-  transactionsSlice.selectors;
+export const { setCategory, setPeriod, setType, setCreateDrawerOpen, setTransaction } =
+  transactionsSlice.actions;
+export const {
+  selectCategory,
+  selectPeriod,
+  selectType,
+  selectCreateDrawerOpen,
+  selectIncomeSum,
+  selectExpenseSum,
+} = transactionsSlice.selectors;
 export const transactionReducer = transactionsSlice.reducer;

@@ -3,12 +3,22 @@ import { LuDelete } from 'react-icons/lu';
 
 const controls = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'backspace'];
 
-type TransactionKeypadProps = {
-  addToInput: (value: string) => void;
-  deleteSymbol: () => void;
+type AmountKeypadProps = {
+  value: string;
+  onChange: (value: string) => void;
 };
 
-export const TransactionKeypad = ({ addToInput, deleteSymbol }: TransactionKeypadProps) => {
+export const AmountKeypad = ({ value, onChange }: AmountKeypadProps) => {
+  const pressKey = (key: string) => {
+    if (key === 'backspace') {
+      onChange(value.slice(0, -1));
+    } else if (key === ',') {
+      if (!value.includes(',')) onChange((value || '0') + ',');
+    } else {
+      onChange(value + key);
+    }
+  };
+
   return (
     <Grid
       aria-label="Ввод суммы"
@@ -22,7 +32,7 @@ export const TransactionKeypad = ({ addToInput, deleteSymbol }: TransactionKeypa
           key={key}
           type="button"
           aria-label={key === 'backspace' ? 'Удалить последнюю цифру' : key}
-          onClick={() => (key === 'backspace' ? deleteSymbol() : addToInput(key))}
+          onClick={() => pressKey(key)}
           variant="plain"
           bgColor={key === ',' || key === 'backspace' ? 'transparent' : 'surface.subtle'}
           color={key === ',' || key === 'backspace' ? 'text.subtle' : 'text.primary'}

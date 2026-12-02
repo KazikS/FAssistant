@@ -1,8 +1,8 @@
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 
-import { loadTransactions, setCreateDrawerOpen } from '@/entities/transaction';
+import { setCreateDrawerOpen, setTransaction } from '@/entities/transaction';
 import type { Transaction } from '@/entities/transaction/model/types';
-import { ls } from '@/shared/lib';
+import { transactionStorage } from '@/shared/lib';
 import { useAppDispatch } from '@/store/hooks';
 
 import type { CreateTransactionFormValues } from './types';
@@ -16,32 +16,23 @@ const defaultValues: CreateTransactionFormValues = {
 
 export const useCreateTransactionForm = () => {
   const form = useForm<CreateTransactionFormValues>({ defaultValues });
-  const {
-    getValues,
-    setValue,
-    reset,
-    setError,
-    clearErrors,
-    formState: { isSubmitted },
-  } = form;
+  const { reset, setError, clearErrors } = form;
+  const { field: amountField, fieldState: amountState } = useController({
+    control: form.control,
+    name: 'amount',
+    rules: {
+      required: 'Укажи сумму',
+      validate: {
+        format: (value) => /^\d+(,\d{0,2})?$/.test(value) || 'Не больше двух знаков после запятой',
+        positive: (value) => {
+          const amount = Number(value.replace(',', '.'));
+          return (Number.isFinite(amount) && amount > 0) || 'Сумма должна быть больше нуля';
+        },
+      },
+    },
+  });
   const dispatch = useAppDispatch();
 
-  const addToInput = (value: string) => {
-    const amount = getValues('amount');
-    if (value === ',' && amount.includes(',')) return;
-    setValue('amount', value === ',' && amount === '' ? '0,' : amount + value, {
-      shouldDirty: true,
-      shouldTouch: true,
-      shouldValidate: isSubmitted,
-    });
-  };
-  const deleteSymbol = () => {
-    setValue('amount', getValues('amount').slice(0, -1), {
-      shouldDirty: true,
-      shouldTouch: true,
-      shouldValidate: isSubmitted,
-    });
-  };
   const onSubmit = (values: CreateTransactionFormValues) => {
     if (values.category === null) return;
     const currentDate = new Date();
@@ -60,8 +51,9 @@ export const useCreateTransactionForm = () => {
 
     clearErrors('root');
     try {
-      const saved = loadTransactions();
-      ls.set('transactions', [...saved, transaction]);
+      const saved = transactionStorage.get() ?? [];
+      transactionStorage.set([...saved, transaction]);
+      dispatch(setTransaction(transaction));
     } catch {
       setError('root.save', {
         type: 'storage',
@@ -72,5 +64,9 @@ export const useCreateTransactionForm = () => {
     reset();
     dispatch(setCreateDrawerOpen(false));
   };
-  return { form, addToInput, deleteSymbol, onSubmit: form.handleSubmit(onSubmit) };
+  return {
+    form,
+    amountField: { ...amountField, error: amountState.error?.message },
+    onSubmit: form.handleSubmit(onSubmit),
+  };
 };

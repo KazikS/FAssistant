@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 
 import {
   getTransactionMonths,
-  loadTransactions,
   selectCategory,
   selectCreateDrawerOpen,
   selectPeriod,
@@ -16,7 +15,7 @@ import {
 } from '@/entities/transaction';
 import type { PeriodKey, Transaction, TransactionType } from '@/entities/transaction/model/types';
 import { usePageTitle } from '@/shared/hooks';
-import { debounce } from '@/shared/lib';
+import { debounce, transactionStorage } from '@/shared/lib';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Transactions } from '@/widgets/Transactions';
@@ -31,7 +30,7 @@ export default function TransactionsPage() {
   let allTransactions: Transaction[] = [];
   let storageError = false;
   try {
-    allTransactions = loadTransactions();
+    allTransactions = transactionStorage.get();
   } catch {
     storageError = true;
   }
