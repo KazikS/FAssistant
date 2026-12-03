@@ -3,8 +3,7 @@ import { useState, type SubmitEvent } from 'react';
 
 import { displayNumber, initialBalanceStorage } from '@/shared/lib';
 import { AmountForm } from '@/shared/ui/AmountForm';
-
-import { CashStatus } from './CashStatus';
+import { CashStatus } from '@/widgets/Dashboard/ui/CashStatus';
 
 export const BudgetBalance = () => {
   const [open, setOpen] = useState(false);
@@ -36,21 +35,19 @@ export const BudgetBalance = () => {
         bgImage="radial-gradient(circle at 86% 20%, var(--chakra-colors-brand-glow) 0%, transparent 28%)"
         gridColumn={{ base: 'span 2', md: 'span 1' }}
         footer={
-          !budget && (
-            <Button
-              color="text.onAccent"
-              bgColor="accent.primary"
-              textWrap="wrap"
-              flexWrap="wrap"
-              rounded="3xl"
-              onClick={() => {
-                setError('');
-                setOpen(true);
-              }}
-            >
-              Установить бюджет
-            </Button>
-          )
+          <Button
+            color="text.onAccent"
+            bgColor="accent.primary"
+            textWrap="wrap"
+            flexWrap="wrap"
+            rounded="3xl"
+            onClick={() => {
+              setError('');
+              setOpen(true);
+            }}
+          >
+            Изменить бюджет
+          </Button>
         }
       />
       <AmountForm

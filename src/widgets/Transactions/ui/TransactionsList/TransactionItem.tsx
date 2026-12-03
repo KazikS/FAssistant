@@ -2,6 +2,7 @@ import { Heading, HStack, Text, Flex, Spacer } from '@chakra-ui/react';
 
 import { CATEGORIES, type CategoryKey } from '@/entities/transaction';
 import type { TransactionType } from '@/entities/transaction/model/types';
+import { symbols } from '@/shared/lib';
 
 type TransactionProps = {
   title: string;
@@ -38,7 +39,7 @@ export const TransactionItem = ({ title, category, amount, type }: TransactionPr
         textStyle="numbers"
         textWrap="nowrap"
       >
-        {currentAmount} ₽
+        {currentAmount} {symbols.ruble}
       </Text>
     </HStack>
   );

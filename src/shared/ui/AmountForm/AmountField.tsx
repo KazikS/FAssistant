@@ -1,6 +1,8 @@
 import { Field, Input, InputGroup } from '@chakra-ui/react';
 import type { ComponentProps } from 'react';
 
+import { symbols } from '@/shared/lib';
+
 export type AmountFieldProps = Pick<
   ComponentProps<typeof Input>,
   'aria-label' | 'color' | 'name' | 'onBlur' | 'ref'
@@ -13,16 +15,11 @@ export type AmountFieldProps = Pick<
 export const AmountField = ({ value, onChange, error, ...inputProps }: AmountFieldProps) => {
   return (
     <Field.Root invalid={Boolean(error)} gap="0">
-      <Field.Label
-        display={{ base: 'none', md: 'block' }}
-        fontSize="14px"
-        mt="5"
-        fontWeight="bold"
-      >
+      <Field.Label display={{ base: 'none', md: 'block' }} fontSize="14px" mt="5" fontWeight="bold">
         Сумма
       </Field.Label>
       <InputGroup
-        endElement="₽"
+        endElement={symbols.ruble}
         w="fit"
         maxW="full"
         mx="auto"

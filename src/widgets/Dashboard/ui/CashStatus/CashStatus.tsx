@@ -10,6 +10,8 @@ import {
 } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 
+import { symbols } from '@/shared/lib';
+
 type CashStatusProps = {
   label: string;
   labelTextColor?: CardRootProps['color'];
@@ -46,7 +48,7 @@ export const CashStatus = ({
             fontSize="xl"
             display={{ base: 'none', md: 'flex' }}
           >
-            ₽
+            {symbols.ruble}
           </Text>
           {amount}
         </Flex>

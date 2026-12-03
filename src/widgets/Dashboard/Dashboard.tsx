@@ -5,18 +5,20 @@ import { ProgressBar } from '@/shared/ui/ProgressBar';
 
 import { BudgetBalance } from './ui/BudgetBalance';
 import { CashStatus } from './ui/CashStatus';
+import { ExpensesPie, type ChartDataProps } from './ui/ExpensesPie';
 
 type DashboardProps = {
   income: number;
   expense: number;
+  chartData: ChartDataProps[];
 };
 
-export const Dashboard = ({ income, expense }: DashboardProps) => {
+export const Dashboard = ({ income, expense, chartData }: DashboardProps) => {
   const budget = initialBalanceStorage.get();
   // TODO: переделать рассчет процентов расходов после добавления лимитов
   const expenseLimitPercent = budget ? (expense * 100) / budget : null;
   return (
-    <Flex>
+    <Flex flexDirection="column" gap="10">
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} w="full" gap="5">
         <BudgetBalance />
         <CashStatus label="Доходы" amount={displayNumber(income ?? 0)} indicator="income.solid" />
@@ -25,18 +27,20 @@ export const Dashboard = ({ income, expense }: DashboardProps) => {
           amount={displayNumber(expense ?? 0)}
           indicator="expense.solid"
           footer={
-            budget && (
+            expenseLimitPercent !== null &&
+            expenseLimitPercent > 0 && (
               <ProgressBar
                 value={expense}
                 bgTrack="surface.muted"
                 bgRange="expense.solid"
-                meta={budget ? `Месяц пройден на ${expenseLimitPercent}%` : undefined}
+                meta={`Месяц пройден на ${expenseLimitPercent}%`}
                 maxValue={budget}
               />
             )
           }
         />
       </Grid>
+      <ExpensesPie data={chartData} expense={expense} />
     </Flex>
   );
 };
