@@ -24,6 +24,7 @@ export const TransactionItem = ({ title, category, amount, type }: TransactionPr
         alignItems="center"
         rounded="xl"
         bgColor={`category.${category}.surface`}
+        flexShrink={0}
       >
         <CurrentIcon />
       </Flex>
