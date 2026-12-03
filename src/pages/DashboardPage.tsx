@@ -2,7 +2,6 @@ import { Button, Flex, Text } from '@chakra-ui/react';
 import { useState } from 'react';
 
 import {
-  CATEGORIES,
   getTransactionMonths,
   selectCreateDrawerOpen,
   selectExpenseSum,
@@ -15,7 +14,6 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { PeriodSelector } from '@/shared/ui/PeriodSelector';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Dashboard } from '@/widgets/Dashboard/Dashboard';
-import type { ChartDataProps } from '@/widgets/Dashboard/ui/ExpensesPie';
 
 export default function DashboardPage() {
   const title = usePageTitle();
@@ -30,15 +28,6 @@ export default function DashboardPage() {
   const expense = useAppSelector(selectExpenseSum);
 
   const transactions = transactionStorage.get();
-  const charData: ChartDataProps[] = transactions
-    .filter((transaction) => transaction.type === 'expense')
-    .map((transaction) => {
-      return {
-        name: CATEGORIES[transaction.category].label,
-        value: transaction.amount,
-        color: `category.${transaction.category}.solid`,
-      };
-    });
 
   const onClickAction = () => {
     dispatch(setCreateDrawerOpen(!isOpen));
@@ -82,7 +71,7 @@ export default function DashboardPage() {
           </Flex>
         }
       />
-      <Dashboard income={income} expense={expense} chartData={charData} />
+      <Dashboard income={income} expense={expense} transactions={transactions} />
     </>
   );
 }

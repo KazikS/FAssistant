@@ -1,5 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
+import { transactionStorage } from '@/shared/lib';
+
 import { CATEGORIES, type CategoryKey } from './categories';
 import type { PeriodKey, Transaction, TransactionFilters, TransactionType } from './types';
 
@@ -12,13 +14,15 @@ export type TransactionSliceState = {
   initialBalance: number | null;
 };
 
+const transactions = transactionStorage.get();
+
 const initialState: TransactionSliceState = {
   filters: {
     type: null,
     category: null,
     period: null,
   },
-  items: [],
+  items: transactions,
   ui: {
     isCreateDrawerOpen: false,
   },

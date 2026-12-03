@@ -1,20 +1,23 @@
 import { Flex, Grid } from '@chakra-ui/react';
 
+import type { Transaction } from '@/entities/transaction/model/types';
 import { displayNumber, initialBalanceStorage } from '@/shared/lib';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 
 import { BudgetBalance } from './ui/BudgetBalance';
 import { CashStatus } from './ui/CashStatus';
-import { ExpensesPie, type ChartDataProps } from './ui/ExpensesPie';
+import { ExpensesPie } from './ui/ExpensesPie';
+import { LastTransactions } from './ui/LastTransactions';
 
 type DashboardProps = {
   income: number;
   expense: number;
-  chartData: ChartDataProps[];
+  transactions: Transaction[];
 };
 
-export const Dashboard = ({ income, expense, chartData }: DashboardProps) => {
+export const Dashboard = ({ income, expense, transactions }: DashboardProps) => {
   const budget = initialBalanceStorage.get();
+  console.log(expense);
   // TODO: переделать рассчет процентов расходов после добавления лимитов
   const expenseLimitPercent = budget ? (expense * 100) / budget : null;
   return (
@@ -40,7 +43,10 @@ export const Dashboard = ({ income, expense, chartData }: DashboardProps) => {
           }
         />
       </Grid>
-      <ExpensesPie data={chartData} expense={expense} />
+      <Grid templateColumns={{ base: 'minmax(0, 1fr)', xl: 'repeat(2, minmax(0, 1fr))' }} gap="5">
+        <ExpensesPie transactions={transactions} expense={expense} />
+        <LastTransactions transactions={transactions} />
+      </Grid>
     </Flex>
   );
 };
