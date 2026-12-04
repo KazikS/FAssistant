@@ -13,6 +13,7 @@
     "postinstall": "npm run chakra"
   },
   "dependencies": {
+    "@chakra-ui/charts": "^3.38.0",
     "@chakra-ui/react": "^3.36.0",
     "@emotion/react": "^11.14.0",
     "@reduxjs/toolkit": "^2.12.0",

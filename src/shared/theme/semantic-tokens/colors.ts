@@ -139,9 +139,15 @@ export const colors = defineSemanticTokens.colors({
     groceries: categoryPalettes.groceries,
     cafe: categoryPalettes.cafe,
     transport: categoryPalettes.transport,
-    car: categoryPalettes.transport,
+    car: {
+      solid: { value: { base: '#334155', _dark: '#94a3b8' } },
+      surface: categoryPalettes.transport.surface,
+    },
     housing: categoryPalettes.housing,
-    utilities: categoryPalettes.housing,
+    utilities: {
+      solid: { value: { base: '#b8860b', _dark: '#ffd447' } },
+      surface: categoryPalettes.housing.surface,
+    },
     connection: {
       solid: { value: { base: '#087b9a', _dark: '#56cde9' } },
       surface: { value: { base: '#daebf0', _dark: '#25494b' } },
@@ -151,19 +157,31 @@ export const colors = defineSemanticTokens.colors({
       surface: { value: { base: '#eae3f7', _dark: '#3c3c50' } },
     },
     health: categoryPalettes.health,
-    beauty: categoryPalettes.health,
+    beauty: {
+      solid: { value: { base: '#d94d91', _dark: '#ff83c2' } },
+      surface: categoryPalettes.health.surface,
+    },
     clothes: {
       solid: { value: { base: '#a531b0', _dark: '#e58bf0' } },
       surface: { value: { base: '#f2e0f3', _dark: '#46394d' } },
     },
-    home: categoryPalettes.housing,
+    home: {
+      solid: { value: { base: '#95644d', _dark: '#d4a088' } },
+      surface: categoryPalettes.housing.surface,
+    },
     fun: categoryPalettes.fun,
-    sport: categoryPalettes.health,
+    sport: {
+      solid: { value: { base: '#548600', _dark: '#a8df42' } },
+      surface: categoryPalettes.health.surface,
+    },
     education: {
       solid: { value: { base: '#454bbb', _dark: '#9fa5ff' } },
       surface: { value: { base: '#e3e4f5', _dark: '#363f50' } },
     },
-    travel: categoryPalettes.fun,
+    travel: {
+      solid: { value: { base: '#1473b9', _dark: '#50b7fa' } },
+      surface: categoryPalettes.fun.surface,
+    },
     kids: {
       solid: { value: { base: '#bc592f', _dark: '#ffa984' } },
       surface: { value: { base: '#f5e6e0', _dark: '#4c4034' } },
@@ -200,7 +218,10 @@ export const colors = defineSemanticTokens.colors({
       solid: { value: { base: '#176b77', _dark: '#68bfca' } },
       surface: { value: { base: '#dce9eb', _dark: '#2a4544' } },
     },
-    rentIncome: categoryPalettes.housing,
+    rentIncome: {
+      solid: { value: { base: '#647a4e', _dark: '#adc594' } },
+      surface: categoryPalettes.housing.surface,
+    },
     cashback: {
       solid: { value: { base: '#617b19', _dark: '#b9d96a' } },
       surface: { value: { base: '#e7ebdd', _dark: '#3c4b2e' } },
@@ -229,7 +250,10 @@ export const colors = defineSemanticTokens.colors({
       solid: { value: { base: '#a13751', _dark: '#f287a1' } },
       surface: { value: { base: '#f1e1e5', _dark: '#49383b' } },
     },
-    gifts: categoryPalettes.fun,
+    gifts: {
+      solid: { value: { base: '#d52f47', _dark: '#ff657b' } },
+      surface: categoryPalettes.fun.surface,
+    },
     other: {
       solid: { value: { base: '#426491', _dark: '#9bbce9' } },
       surface: { value: { base: '#e3e8ef', _dark: '#35454b' } },

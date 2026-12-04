@@ -1,3 +1,4 @@
 export * from './model/transactionSlice';
 export * from './model/categories';
-export { loadTransactions } from './model/storage';
+export { getTransactionMonths } from './model/getTransactionMonths';
+export * from './model/storage';
