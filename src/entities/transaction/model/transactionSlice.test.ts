@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import {
   setCategory,
@@ -6,7 +6,12 @@ import {
   setType,
   transactionReducer,
   type TransactionSliceState,
-} from '..';
+} from './transactionSlice';
+
+vi.mock('./storage', () => ({
+  transactionStorage: { get: () => [] },
+  balanceStorage: { get: () => 0 },
+}));
 
 describe('transactions reducers', () => {
   const testState: TransactionSliceState = {
@@ -15,14 +20,15 @@ describe('transactions reducers', () => {
       category: 'beauty',
       period: null,
     },
-    items: null,
+    items: [],
+    balance: 0,
     ui: {
       isCreateDrawerOpen: false,
     },
   };
   it('установка категории', () => {
-    const store = transactionReducer(testState, setCategory('beauty'));
-    expect(store.filters.category).toBe('beauty');
+    const store = transactionReducer(testState, setCategory('cafe'));
+    expect(store.filters.category).toBe('cafe');
   });
 
   it('установка типа транзакци, сброс противоречащей категории', () => {
