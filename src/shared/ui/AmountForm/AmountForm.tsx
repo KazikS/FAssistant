@@ -25,6 +25,8 @@ type AmountFormProps = {
   children?: ReactNode;
   submitError?: string;
   isSubmitting?: boolean;
+  mobilePicker?: ReactNode;
+  onPickerBack?: () => void;
 };
 
 export const AmountForm = ({
@@ -38,6 +40,8 @@ export const AmountForm = ({
   children,
   submitError,
   isSubmitting,
+  mobilePicker,
+  onPickerBack,
 }: AmountFormProps) => {
   const formId = useId();
   const [amount, setAmount] = useControllableState({
@@ -51,6 +55,12 @@ export const AmountForm = ({
       open={open}
       onOpenChange={({ open }) => onOpenChange(open)}
       placement={{ base: 'bottom', md: 'end' }}
+      onEscapeKeyDown={(event) => {
+        if (mobilePicker) {
+          event.preventDefault();
+          onPickerBack?.();
+        }
+      }}
       closeOnInteractOutside={true}
     >
       <Portal>
@@ -58,12 +68,18 @@ export const AmountForm = ({
         <Drawer.Positioner justifyContent={{ base: 'center', md: 'end' }}>
           <Drawer.Content
             maxW="md"
+            h={mobilePicker ? 'min(80dvh, 680px)' : undefined}
             maxH="100dvh"
             overflow="hidden"
             roundedTop="2xl"
             bg="surface.primary"
           >
-            <Drawer.Header minH={{ base: '12', md: '16' }} px="4" py="1">
+            <Drawer.Header
+              minH={{ base: '12', md: '16' }}
+              px="4"
+              py="1"
+              hidden={Boolean(mobilePicker)}
+            >
               <Flex flexDirection="column">
                 <Drawer.Title fontSize="lg">{title}</Drawer.Title>
                 {subtitle && <Text textStyle="subtle">{subtitle}</Text>}
@@ -81,7 +97,14 @@ export const AmountForm = ({
                 </IconButton>
               </Drawer.CloseTrigger>
             </Drawer.Header>
-            <Drawer.Body minH="0" px="4" pt="0" pb="2">
+            <Drawer.Body
+              minH="0"
+              px="4"
+              pt="0"
+              pb="2"
+              hidden={Boolean(mobilePicker)}
+              overflowY="auto"
+            >
               <form
                 id={formId}
                 style={{ width: '100%', minWidth: '0' }}
@@ -94,7 +117,9 @@ export const AmountForm = ({
                 <AmountKeypad value={amount} onChange={setAmount} />
               </form>
             </Drawer.Body>
+            {mobilePicker}
             <Drawer.Footer
+              hidden={Boolean(mobilePicker)}
               flexShrink="0"
               flexDirection="column"
               alignItems="stretch"

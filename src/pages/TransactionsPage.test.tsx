@@ -70,6 +70,7 @@ describe('TransactionsPage persistence', () => {
     act(() => store.dispatch(setCreateDrawerOpen(true)));
     await user.type(await screen.findByRole('textbox', { name: 'Сумма операции' }), '100');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), 'Аванс');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
     expect(await screen.findByRole('heading', { name: 'Аванс' })).toBeInTheDocument();
@@ -78,6 +79,7 @@ describe('TransactionsPage persistence', () => {
     await user.click(await screen.findByRole('tab', { name: 'Расход' }));
     await user.type(await screen.findByRole('textbox', { name: 'Сумма операции' }), '50');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), 'Обед');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Кафе и рестораны' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
     expect(await screen.findByRole('heading', { name: 'Обед' })).toBeInTheDocument();
