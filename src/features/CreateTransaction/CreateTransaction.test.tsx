@@ -5,9 +5,12 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setCreateDrawerOpen, transactionReducer } from '@/entities/transaction';
+import {
+  setCreateDrawerOpen,
+  transactionReducer,
+  transactionStorage,
+} from '@/entities/transaction';
 import { userReducer } from '@/entities/user';
-import { ls } from '@/shared/lib';
 import { system } from '@/shared/theme/theme';
 
 import { CreateTransaction } from './CreateTransaction';
@@ -41,7 +44,7 @@ beforeEach(() => {
     setItem: (key: string, value: string) => saved.set(key, value),
     removeItem: (key: string) => saved.delete(key),
   });
-  vi.spyOn(ls, 'set');
+  vi.spyOn(transactionStorage, 'set');
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -66,7 +69,7 @@ describe('CreateTransaction', () => {
     expect(await screen.findByText('Укажи сумму')).toBeInTheDocument();
     expect(screen.getByText('Укажи название')).toBeInTheDocument();
     expect(screen.getByText('Выбери категорию')).toBeInTheDocument();
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
     expect(store.getState().transactions.ui.isCreateDrawerOpen).toBe(true);
   });
 
@@ -97,13 +100,15 @@ describe('CreateTransaction', () => {
     await user.click(screen.getByRole('tab', { name: 'Расход' }));
     await user.type(screen.getByRole('textbox', { name: 'Сумма операции' }), '1240.50');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), '  Обед  ');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Найти категорию' }), 'кафе');
     await user.click(screen.getByRole('button', { name: 'Кафе и рестораны' }));
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     await waitFor(() => {
-      expect(ls.set).toHaveBeenCalledWith('transactions', [
+      expect(transactionStorage.set).toHaveBeenCalledWith([
         expect.objectContaining({
           id: expect.any(String),
           date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -114,7 +119,7 @@ describe('CreateTransaction', () => {
         }),
       ]);
     });
-    expect(ls.set).toHaveBeenCalledTimes(1);
+    expect(transactionStorage.set).toHaveBeenCalledTimes(1);
     expect(store.getState().transactions.ui.isCreateDrawerOpen).toBe(false);
 
     act(() => store.dispatch(setCreateDrawerOpen(true)));
@@ -126,17 +131,17 @@ describe('CreateTransaction', () => {
   it('сбрасывает несовместимую категорию при смене типа и требует выбрать новую', async () => {
     const { user } = renderForm();
 
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
-    expect(screen.getByRole('button', { name: 'Зарплата' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Изменить категорию: Зарплата' })
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Расход' }));
     expect(screen.queryByRole('button', { name: 'Зарплата' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     expect(await screen.findByText('Выбери категорию')).toBeInTheDocument();
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
   });
 
   it('не сохраняет нулевую сумму и название из пробелов', async () => {
@@ -144,22 +149,24 @@ describe('CreateTransaction', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Сумма операции' }), '0');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), '   ');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     expect(await screen.findByText('Сумма должна быть больше нуля')).toBeInTheDocument();
     expect(screen.getByText('Название не должно быть пустым')).toBeInTheDocument();
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
   });
 
   it('сохраняет черновик и показывает ошибку, если localStorage недоступен', async () => {
-    vi.mocked(ls.set).mockImplementationOnce(() => {
+    vi.mocked(transactionStorage.set).mockImplementationOnce(() => {
       throw new Error('Storage is unavailable');
     });
     const { user, store } = renderForm();
 
     await user.type(screen.getByRole('textbox', { name: 'Сумма операции' }), '100');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), 'Аванс');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
@@ -169,7 +176,7 @@ describe('CreateTransaction', () => {
     expect(screen.getByRole('textbox', { name: 'Название операции' })).toHaveValue('Аванс');
     expect(screen.getByRole('textbox', { name: 'Сумма операции' })).toHaveValue('100');
     expect(store.getState().transactions.ui.isCreateDrawerOpen).toBe(true);
-    expect(ls.set).toHaveBeenCalledTimes(1);
+    expect(transactionStorage.set).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -195,6 +202,7 @@ describe('CreateTransaction', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Сумма операции' }), '100');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), 'Аванс');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
@@ -202,7 +210,7 @@ describe('CreateTransaction', () => {
       await screen.findByText('Не удалось сохранить операцию. Попробуй ещё раз.')
     ).toBeInTheDocument();
     expect(localStorage.getItem('transactions')).toBe(raw);
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
     expect(screen.getByRole('textbox', { name: 'Название операции' })).toHaveValue('Аванс');
     expect(store.getState().transactions.ui.isCreateDrawerOpen).toBe(true);
   });
@@ -212,10 +220,11 @@ describe('CreateTransaction', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Сумма операции' }), '1,234');
     await user.type(screen.getByRole('textbox', { name: 'Название операции' }), 'Аванс');
+    await user.click(screen.getByRole('button', { name: 'Выбрать категорию' }));
     await user.click(screen.getByRole('button', { name: 'Зарплата' }));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     expect(await screen.findByText('Не больше двух знаков после запятой')).toBeInTheDocument();
-    expect(ls.set).not.toHaveBeenCalled();
+    expect(transactionStorage.set).not.toHaveBeenCalled();
   });
 });

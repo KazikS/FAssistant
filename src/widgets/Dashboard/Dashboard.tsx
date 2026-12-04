@@ -36,7 +36,7 @@ export const Dashboard = ({ income, expense, transactions }: DashboardProps) => 
                 value={expense}
                 bgTrack="surface.muted"
                 bgRange="expense.solid"
-                meta={`Месяц пройден на ${expenseLimitPercent}%`}
+                meta={`Месяц пройден на ${expenseLimitPercent.toFixed(2)}%`}
                 maxValue={balance}
               />
             )
