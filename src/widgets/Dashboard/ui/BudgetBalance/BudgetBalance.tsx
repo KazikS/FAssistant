@@ -1,7 +1,8 @@
 import { Button } from '@chakra-ui/react';
 import { useState, type SubmitEvent } from 'react';
 
-import { displayNumber, initialBalanceStorage } from '@/shared/lib';
+import { balanceStorage } from '@/entities/transaction';
+import { displayNumber } from '@/shared/lib';
 import { AmountForm } from '@/shared/ui/AmountForm';
 import { CashStatus } from '@/widgets/Dashboard/ui/CashStatus';
 
@@ -17,12 +18,11 @@ export const BudgetBalance = () => {
       return;
     }
     const amount = Number(raw.replace(',', '.'));
-    initialBalanceStorage.set(amount);
-    console.log('added', amount);
+    balanceStorage.set(amount);
     setOpen(false);
   };
 
-  const budget = initialBalanceStorage.get();
+  const balance = balanceStorage.get();
 
   return (
     <>
@@ -30,7 +30,7 @@ export const BudgetBalance = () => {
         label="Баланс на счете"
         labelTextColor="text.onBrandMuted"
         bodyTextColor="text.onBrand"
-        amount={displayNumber(budget)}
+        amount={displayNumber(balance)}
         bgColor="brand.solid"
         bgImage="radial-gradient(circle at 86% 20%, var(--chakra-colors-brand-glow) 0%, transparent 28%)"
         gridColumn={{ base: 'span 2', md: 'span 1' }}

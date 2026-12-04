@@ -4,7 +4,7 @@ import type { Transaction } from '@/entities/transaction/model/types';
 import { TransactionItem } from '@/widgets/Transactions/ui/TransactionsList';
 
 export const LastTransactions = ({ transactions }: { transactions: Transaction[] }) => {
-  const data = transactions.slice(0, 5);
+  const data = transactions.slice(-5).reverse();
   return (
     <Card.Root bgColor="surface.primary" rounded="3xl">
       <Card.Header>

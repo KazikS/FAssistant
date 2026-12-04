@@ -11,11 +11,12 @@ import {
   setCreateDrawerOpen,
   setPeriod,
   setType,
+  transactionStorage,
   type CategoryKey,
 } from '@/entities/transaction';
 import type { PeriodKey, Transaction, TransactionType } from '@/entities/transaction/model/types';
 import { usePageTitle } from '@/shared/hooks';
-import { debounce, transactionStorage } from '@/shared/lib';
+import { debounce } from '@/shared/lib';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Transactions } from '@/widgets/Transactions';

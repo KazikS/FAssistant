@@ -4,16 +4,21 @@ import { useState } from 'react';
 import {
   getTransactionMonths,
   selectCreateDrawerOpen,
-  selectExpenseSum,
-  selectIncomeSum,
   setCreateDrawerOpen,
+  transactionStorage,
 } from '@/entities/transaction';
+import type { Transaction, TransactionType } from '@/entities/transaction/model/types';
 import { usePageTitle } from '@/shared/hooks';
-import { transactionStorage } from '@/shared/lib';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { PeriodSelector } from '@/shared/ui/PeriodSelector';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { Dashboard } from '@/widgets/Dashboard/Dashboard';
+
+const countTransactionsAmount = (array: Transaction[], type: TransactionType) => {
+  return array
+    .filter((item) => item.type === type)
+    .reduce((acc, transaction) => acc + transaction.amount, 0);
+};
 
 export default function DashboardPage() {
   const title = usePageTitle();
@@ -24,10 +29,11 @@ export default function DashboardPage() {
   const dispatch = useAppDispatch();
   const isOpen = useAppSelector(selectCreateDrawerOpen);
 
-  const income = useAppSelector(selectIncomeSum);
-  const expense = useAppSelector(selectExpenseSum);
-
   const transactions = transactionStorage.get();
+  const monthlyTransactions = transactions.filter((tr) => tr.date.slice(0, 7) === selectedMonth);
+
+  const income = countTransactionsAmount(monthlyTransactions, 'income');
+  const expense = countTransactionsAmount(monthlyTransactions, 'expense');
 
   const onClickAction = () => {
     dispatch(setCreateDrawerOpen(!isOpen));
@@ -71,7 +77,7 @@ export default function DashboardPage() {
           </Flex>
         }
       />
-      <Dashboard income={income} expense={expense} transactions={transactions} />
+      <Dashboard income={income} expense={expense} transactions={monthlyTransactions} />
     </>
   );
 }

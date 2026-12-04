@@ -1,4 +1,4 @@
 export * from './CommonGuards';
-export * from './localStorage';
+export * from './constants';
 export * from './utils';
 export * from './currency';

@@ -1,8 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import { transactionStorage } from '@/shared/lib';
-
 import { CATEGORIES, type CategoryKey } from './categories';
+import { balanceStorage, transactionStorage } from './storage';
 import type { PeriodKey, Transaction, TransactionFilters, TransactionType } from './types';
 
 export type TransactionSliceState = {
@@ -11,10 +10,11 @@ export type TransactionSliceState = {
   ui: {
     isCreateDrawerOpen: boolean;
   };
-  initialBalance: number | null;
+  balance: number | null;
 };
 
 const transactions = transactionStorage.get();
+const balance = balanceStorage.get();
 
 const initialState: TransactionSliceState = {
   filters: {
@@ -26,7 +26,7 @@ const initialState: TransactionSliceState = {
   ui: {
     isCreateDrawerOpen: false,
   },
-  initialBalance: null,
+  balance: balance,
 };
 
 export const transactionsSlice = createSlice({
@@ -65,21 +65,11 @@ export const transactionsSlice = createSlice({
     selectType: (state) => state.filters.type,
     selectPeriod: (state) => state.filters.period,
     selectCreateDrawerOpen: (state) => state.ui.isCreateDrawerOpen,
-    selectIncomeSum: (state) =>
-      state.items?.reduce((sum, item) => sum + (item.type === 'income' ? item.amount : 0), 0) ?? 0,
-    selectExpenseSum: (state) =>
-      state.items?.reduce((sum, item) => sum + (item.type === 'expense' ? item.amount : 0), 0) ?? 0,
   },
 });
 
 export const { setCategory, setPeriod, setType, setCreateDrawerOpen, setTransaction } =
   transactionsSlice.actions;
-export const {
-  selectCategory,
-  selectPeriod,
-  selectType,
-  selectCreateDrawerOpen,
-  selectIncomeSum,
-  selectExpenseSum,
-} = transactionsSlice.selectors;
+export const { selectCategory, selectPeriod, selectType, selectCreateDrawerOpen } =
+  transactionsSlice.selectors;
 export const transactionReducer = transactionsSlice.reducer;

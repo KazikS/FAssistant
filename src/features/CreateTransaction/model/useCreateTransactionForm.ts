@@ -1,8 +1,7 @@
 import { useController, useForm } from 'react-hook-form';
 
-import { setCreateDrawerOpen, setTransaction } from '@/entities/transaction';
+import { setCreateDrawerOpen, setTransaction, transactionStorage } from '@/entities/transaction';
 import type { Transaction } from '@/entities/transaction/model/types';
-import { transactionStorage } from '@/shared/lib';
 import { useAppDispatch } from '@/store/hooks';
 
 import type { CreateTransactionFormValues } from './types';

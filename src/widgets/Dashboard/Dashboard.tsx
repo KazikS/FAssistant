@@ -1,7 +1,8 @@
 import { Flex, Grid } from '@chakra-ui/react';
 
+import { balanceStorage } from '@/entities/transaction';
 import type { Transaction } from '@/entities/transaction/model/types';
-import { displayNumber, initialBalanceStorage } from '@/shared/lib';
+import { displayNumber } from '@/shared/lib';
 import { ProgressBar } from '@/shared/ui/ProgressBar';
 
 import { BudgetBalance } from './ui/BudgetBalance';
@@ -16,10 +17,9 @@ type DashboardProps = {
 };
 
 export const Dashboard = ({ income, expense, transactions }: DashboardProps) => {
-  const budget = initialBalanceStorage.get();
-  console.log(expense);
+  const balance = balanceStorage.get();
   // TODO: переделать рассчет процентов расходов после добавления лимитов
-  const expenseLimitPercent = budget ? (expense * 100) / budget : null;
+  const expenseLimitPercent = balance ? (expense * 100) / balance : null;
   return (
     <Flex flexDirection="column" gap="10">
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} w="full" gap="5">
@@ -37,14 +37,14 @@ export const Dashboard = ({ income, expense, transactions }: DashboardProps) => 
                 bgTrack="surface.muted"
                 bgRange="expense.solid"
                 meta={`Месяц пройден на ${expenseLimitPercent}%`}
-                maxValue={budget}
+                maxValue={balance}
               />
             )
           }
         />
       </Grid>
       <Grid templateColumns={{ base: 'minmax(0, 1fr)', xl: 'repeat(2, minmax(0, 1fr))' }} gap="5">
-        <ExpensesPie transactions={transactions} expense={expense} />
+        {expense > 0 && <ExpensesPie transactions={transactions} expense={expense} />}
         <LastTransactions transactions={transactions} />
       </Grid>
     </Flex>

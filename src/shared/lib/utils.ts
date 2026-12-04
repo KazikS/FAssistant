@@ -11,4 +11,4 @@ export const debounce = <T>(ms: number, callback: (value: T) => void) => {
 };
 
 export const displayNumber = (value: number): string =>
-  value.toLocaleString('ru-RU', { maximumFractionDigits: 20 });
+  value.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
