@@ -1,10 +1,11 @@
 import { Chart, useChart } from '@chakra-ui/charts';
-import { Box, Card, Flex, Grid, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Text } from '@chakra-ui/react';
 import { Label, Pie, PieChart, Sector } from 'recharts';
 
 import { CATEGORIES, type CategoryKey } from '@/entities/transaction';
 import type { Transaction } from '@/entities/transaction/model/types';
 import { displayNumber, symbols } from '@/shared/lib';
+import { Card } from '@/shared/ui/Card';
 
 type ChartProps = {
   transactions: Transaction[];
@@ -28,16 +29,21 @@ export const ExpensesPie = ({ transactions, expense }: ChartProps) => {
     data,
   });
   return (
-    <Card.Root bgColor="surface.primary" rounded="3xl" w="full">
-      <Card.Header flexDirection="row" justifyContent="space-between" alignItems="center">
-        <Text fontSize="20px" fontWeight="500">
-          Расходы
-        </Text>
-        <Text color="text.subtle" fontWeight="500">
-          {symbols.ruble} {displayNumber(expense)}
-        </Text>
-      </Card.Header>
-      <Card.Body containerType="inline-size" justifyContent="center">
+    <Card
+      w="full"
+      headerProps={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+      header={
+        <>
+          <Text fontSize="20px" fontWeight="500">
+            Расходы
+          </Text>
+          <Text color="text.subtle" fontWeight="500">
+            {symbols.ruble} {displayNumber(expense)}
+          </Text>
+        </>
+      }
+      bodyProps={{ containerType: 'inline-size', justifyContent: 'center' }}
+      body={
         <Grid
           alignItems="center"
           gap="5"
@@ -93,7 +99,7 @@ export const ExpensesPie = ({ transactions, expense }: ChartProps) => {
             ))}
           </Flex>
         </Grid>
-      </Card.Body>
-    </Card.Root>
+      }
+    />
   );
 };

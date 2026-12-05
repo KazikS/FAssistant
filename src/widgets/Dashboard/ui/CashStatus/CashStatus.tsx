@@ -1,6 +1,4 @@
 import {
-  Card,
-  CardFooter,
   type CardBodyProps,
   type CardRootProps,
   Text,
@@ -11,6 +9,7 @@ import {
 import type { ReactNode } from 'react';
 
 import { symbols } from '@/shared/lib';
+import { Card } from '@/shared/ui/Card';
 
 type CashStatusProps = {
   label: string;
@@ -31,11 +30,20 @@ export const CashStatus = ({
   ...props
 }: CashStatusProps) => {
   return (
-    <Card.Root bgColor="surface.primary" rounded="3xl" {...props}>
-      <Card.Header color={labelTextColor ?? 'text.subtle'} flexDirection="row" alignItems="center">
-        {indicator && <Box rounded="md" bgColor={indicator} w="2" h="2"></Box>} <Text>{label}</Text>
-      </Card.Header>
-      <Card.Body color={bodyTextColor ?? 'text.primary'} py="2">
+    <Card
+      {...props}
+      headerProps={{
+        color: labelTextColor ?? 'text.subtle',
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+      header={
+        <>
+          {indicator && <Box rounded="md" bgColor={indicator} w="2" h="2" />} <Text>{label}</Text>
+        </>
+      }
+      bodyProps={{ color: bodyTextColor ?? 'text.primary', py: '2' }}
+      body={
         <Flex
           fontSize="3xl"
           fontWeight="600"
@@ -52,8 +60,8 @@ export const CashStatus = ({
           </Text>
           {amount}
         </Flex>
-      </Card.Body>
-      <CardFooter>{footer}</CardFooter>
-    </Card.Root>
+      }
+      footer={<>{footer}</>}
+    />
   );
 };
