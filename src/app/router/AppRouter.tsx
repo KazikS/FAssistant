@@ -2,8 +2,8 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { Layout } from '@/app/Layout';
-import BudgetPage from '@/pages/BudgetPage';
 import DashboardPage from '@/pages/DashboardPage';
+import BudgetPage from '@/pages/LimitsPage';
 import LoginPage from '@/pages/LoginPage';
 import ReportsPage from '@/pages/Reports';
 import SettingsPage from '@/pages/Settings';

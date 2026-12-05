@@ -58,7 +58,7 @@ export const MobileNav = ({ display = 'flex' }: MobileNavProps) => {
           <Icon as={LuPlus} w={22} h={22} color="black" />
         </Button>
       </Flex>
-      <MobileNavBtn flex="1" subtitle="Бюджет" icon={LuChartColumn} to={routes.budgets.route} />
+      <MobileNavBtn flex="1" subtitle="Лимиты" icon={LuChartColumn} to={routes.budgets.route} />
       <MobileNavBtn flex="1" subtitle="Отчеты" icon={LuChartSpline} to={routes.reports.route} />
     </Flex>
   );
